@@ -39,10 +39,12 @@ export default ({ name, editor, components } = {}) => {
         immediate: true,
         handler(val) {
           this.style = panPosition(val, name, this.$route.query.widths)
+          this.refreshEditor()
         }
       },
       '$route.query.widths'() {
         this.style = panPosition(this.visiblePans, name, this.$route.query.widths)
+        this.refreshEditor()
       },
       [`${name}.transformer`](val) {
         const mode = getEditorModeByTransfomer(val)
@@ -88,6 +90,13 @@ export default ({ name, editor, components } = {}) => {
     },
     methods: {
       ...mapActions(['updateCode', 'updateTransformer', 'setActivePan', 'editorChanged']),
+      // CodeMirror does not remeasure when only its container width
+      // changes, so refresh after the panel style updates.
+      refreshEditor() {
+        if (this.editor) {
+          this.$nextTick(() => this.editor.refresh())
+        }
+      },
       async setTransformer(transformer) {
         await this.updateTransformer({ type: name, transformer })
       },

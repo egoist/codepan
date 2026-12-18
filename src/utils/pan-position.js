@@ -5,10 +5,19 @@
 // Values are percentages; if they don't add up to 100 they are normalized
 // proportionally, so `js:3,output:1` and `js:75,output:25` mean the same
 // thing. Pans that are not mentioned split whatever percentage remains
-// (or a small equal share when the mentioned values already fill 100). Invalid entries
+// (zero when the mentioned values already fill 100, so the requested
+// widths are kept exactly). Invalid entries
 // (unknown pan, non-numeric, zero or negative) are ignored; when nothing
 // valid remains, every pan gets an equal share.
-export const parsePanWidths = (pans, widths) => {
+const PAN_ORDER = ['html', 'css', 'js', 'console', 'output']
+
+// Layout always follows canonical panel order, regardless of the order
+// `visiblePans` happens to be in (its sort comparator is unreliable).
+export const orderPans = pans =>
+  PAN_ORDER.filter(pan => pans.indexOf(pan) !== -1)
+
+export const parsePanWidths = (inputPans, widths) => {
+  const pans = orderPans(inputPans)
   const equal = {}
   for (const pan of pans) {
     equal[pan] = 100 / pans.length
@@ -44,7 +53,7 @@ export const parsePanWidths = (pans, widths) => {
   const unspecified = pans.filter(pan => !(pan in weights))
   if (unspecified.length > 0) {
     const remainder = 100 - specifiedTotal
-    const share = remainder > 0 ? remainder / unspecified.length : 5
+    const share = Math.max(remainder, 0) / unspecified.length
     for (const pan of unspecified) {
       weights[pan] = share
     }
@@ -58,7 +67,8 @@ export const parsePanWidths = (pans, widths) => {
   return result
 }
 
-export default (pans, pan, widths) => {
+export default (inputPans, pan, widths) => {
+  const pans = orderPans(inputPans)
   const panWidths = parsePanWidths(pans, widths)
   const index = pans.indexOf(pan)
   if (index === -1) {

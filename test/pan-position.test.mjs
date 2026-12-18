@@ -30,4 +30,20 @@ assert.deepStrictEqual(parsePanWidths(['js', 'output'], ''), { js: 50, output: 5
 // Unknown pan has no position
 assert.deepStrictEqual(panPosition(pans, 'css', 'js:60'), {})
 
+// Non-canonical visible order still lays out canonically
+assert.deepStrictEqual(
+  panPosition(['output', 'js', 'html'], 'js'),
+  panPosition(['html', 'js', 'output'], 'js')
+)
+assert.deepStrictEqual(
+  parsePanWidths(['output', 'html', 'js'], '60,40'),
+  { html: 60, js: 40, output: 0 }
+)
+
+// Mentioned widths totalling 100 are kept exactly; unmentioned get 0
+assert.deepStrictEqual(
+  parsePanWidths(pans, 'js:60,output:40'),
+  { html: 0, js: 60, output: 40 }
+)
+
 console.log('pan-position: all tests passed')
