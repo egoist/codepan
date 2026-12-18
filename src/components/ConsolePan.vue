@@ -53,10 +53,13 @@
           console.scrollTop = console.scrollHeight
         })
       },
+      '$route.query.widths'() {
+        this.style = panPosition(this.visiblePans, 'console', this.$route.query.widths)
+      },
       visiblePans: {
         immediate: true,
         handler(val) {
-          this.style = panPosition(val, 'console')
+          this.style = panPosition(val, 'console', this.$route.query.widths)
         }
       }
     },
