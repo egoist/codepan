@@ -4,9 +4,10 @@
 //   ?widths=60,40             (positional, in visible-pan order)
 // Values are percentages; if they don't add up to 100 they are normalized
 // proportionally, so `js:3,output:1` and `js:75,output:25` mean the same
-// thing. Pans that are not mentioned split whatever percentage remains
-// (zero when the mentioned values already fill 100, so the requested
-// widths are kept exactly). Invalid entries
+// thing. Pans that are not mentioned split whatever percentage remains;
+// when the mentioned values already fill 100, each unmentioned pan still
+// gets a small minimum share (then everything renormalizes), so a visible
+// pan never collapses to zero width and loses its resizer. Invalid entries
 // (unknown pan, non-numeric, zero or negative) are ignored; when nothing
 // valid remains, every pan gets an equal share.
 const PAN_ORDER = ['html', 'css', 'js', 'console', 'output']
@@ -53,7 +54,7 @@ export const parsePanWidths = (inputPans, widths) => {
   const unspecified = pans.filter(pan => !(pan in weights))
   if (unspecified.length > 0) {
     const remainder = 100 - specifiedTotal
-    const share = Math.max(remainder, 0) / unspecified.length
+    const share = remainder > 0 ? remainder / unspecified.length : 5
     for (const pan of unspecified) {
       weights[pan] = share
     }

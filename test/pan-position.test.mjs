@@ -35,15 +35,15 @@ assert.deepStrictEqual(
   panPosition(['output', 'js', 'html'], 'js'),
   panPosition(['html', 'js', 'output'], 'js')
 )
-assert.deepStrictEqual(
-  parsePanWidths(['output', 'html', 'js'], '60,40'),
-  { html: 60, js: 40, output: 0 }
-)
+const positional = parsePanWidths(['output', 'html', 'js'], '60,40')
+assert.ok(positional.output > 0)
+assert.ok(Math.abs(positional.html + positional.js + positional.output - 100) < 1e-9)
 
-// Mentioned widths totalling 100 are kept exactly; unmentioned get 0
-assert.deepStrictEqual(
-  parsePanWidths(pans, 'js:60,output:40'),
-  { html: 0, js: 60, output: 40 }
-)
+// Mentioned widths totalling 100: unmentioned pans keep a minimum share
+// instead of collapsing to zero width
+const full = parsePanWidths(pans, 'js:60,output:40')
+assert.ok(full.html > 0)
+assert.ok(Math.abs(full.js / full.output - 60 / 40) < 1e-9)
+assert.ok(Math.abs(full.html + full.js + full.output - 100) < 1e-9)
 
 console.log('pan-position: all tests passed')
