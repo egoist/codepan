@@ -75,7 +75,10 @@ const store = new Vuex.Store({
     userMeta: JSON.parse(localStorage.getItem('codepan:user-meta')) || {},
     editorStatus: 'saved',
     iframeStatus: null,
-    transforming: false
+    transforming: false,
+    // Relative weight per pan from the `widths` query parameter,
+    // null means the default equal-width layout
+    panWidths: null
   },
   mutations: {
     UPDATE_CODE(state, { type, code }) {
@@ -126,6 +129,9 @@ const store = new Vuex.Store({
     },
     SET_TRANSFORM(state, status) {
       state.transforming = status
+    },
+    SET_PAN_WIDTHS(state, widths) {
+      state.panWidths = widths
     }
   },
   actions: {
@@ -149,6 +155,9 @@ const store = new Vuex.Store({
     },
     showPans({ commit }, pans) {
       commit('SHOW_PANS', pans)
+    },
+    setPanWidths({ commit }, widths) {
+      commit('SET_PAN_WIDTHS', widths)
     },
     async updateTransformer({ commit }, { type, transformer }) {
       if (

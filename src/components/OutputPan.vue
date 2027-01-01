@@ -76,8 +76,11 @@ export default {
     visiblePans: {
       immediate: true,
       handler(val) {
-        this.style = panPosition(val, 'output')
+        this.style = panPosition(val, 'output', this.panWidths)
       }
+    },
+    panWidths(val) {
+      this.style = panPosition(this.visiblePans, 'output', val)
     }
   },
   computed: {
@@ -88,7 +91,8 @@ export default {
       'visiblePans',
       'activePan',
       'githubToken',
-      'iframeStatus'
+      'iframeStatus',
+      'panWidths'
     ]),
     ...mapGetters([
       'isLoggedIn',
