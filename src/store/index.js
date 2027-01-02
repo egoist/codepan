@@ -17,15 +17,9 @@ import progress from 'nprogress'
 import api from '@/utils/github-api'
 import req from 'reqjs'
 import Event from '@/utils/event'
+import { sortPans } from '@/utils/pan-widths'
 
 Vue.use(Vuex)
-
-const pans = ['html', 'css', 'js', 'console', 'output']
-const sortPans = ps => {
-  return ps.sort((a, b) => {
-    return pans.indexOf(a) > pans.indexOf(b)
-  })
-}
 
 const emptyPans = () => ({
   js: {

@@ -32,8 +32,12 @@ export default ({ name, editor, components } = {}) => {
       }
     },
     watch: {
-      isVisible() {
-        this.editor.refresh()
+      style() {
+        this.$nextTick(() => {
+          if (this.editor && this.isVisible) {
+            this.editor.refresh()
+          }
+        })
       },
       visiblePans: {
         immediate: true,

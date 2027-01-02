@@ -20,7 +20,10 @@ export default (pans, pan, widths) => {
     return
   }
 
-  const weights = pans.map(current => getWeight(widths, current))
+  const raw = pans.map(current => getWeight(widths, current))
+  // Scaling first keeps the sum finite even for very large query weights.
+  const largest = Math.max(...raw)
+  const weights = raw.map(weight => weight / largest)
   const total = weights.reduce((sum, weight) => sum + weight, 0)
   const leftWeight = weights
     .slice(0, index)

@@ -117,7 +117,7 @@ export default {
         if (!next && prev) {
           this.showPans(['js', 'html', 'output'])
         } else if (next !== prev) {
-          this.showPans(next.split(','))
+          this.showPans(String(next).split(','))
         }
       },
       immediate: true
