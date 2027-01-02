@@ -47,6 +47,7 @@ import notie from 'notie'
 import isElectron from 'is-electron'
 import { inIframe } from '@/utils'
 import Event from '@/utils/event'
+import parsePanWidths from '@/utils/pan-widths'
 import HomeHeader from '@/components/HomeHeader.vue'
 import HTMLPan from '@/components/HTMLPan.vue'
 import JSPan from '@/components/JSPan.vue'
@@ -116,8 +117,14 @@ export default {
         if (!next && prev) {
           this.showPans(['js', 'html', 'output'])
         } else if (next !== prev) {
-          this.showPans(next.split(','))
+          this.showPans(String(next).split(','))
         }
+      },
+      immediate: true
+    },
+    '$route.query.widths': {
+      handler(val) {
+        this.setPanWidths(parsePanWidths(val))
       },
       immediate: true
     }
@@ -154,7 +161,13 @@ export default {
     })
   },
   methods: {
-    ...mapActions(['setBoilerplate', 'setGist', 'showPans', 'setAutoRun']),
+    ...mapActions([
+      'setBoilerplate',
+      'setGist',
+      'showPans',
+      'setPanWidths',
+      'setAutoRun'
+    ]),
     isVisible(pan) {
       return this.visiblePans.indexOf(pan) !== -1
     },

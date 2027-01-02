@@ -9,7 +9,7 @@
   "version": "0.1.0",
   "repository": {},
   "scripts": {
-    "test": "npm run lint",
+    "test": "npm run lint && node test/pan-widths.js",
     "lint": "xo",
     "dev": "poi",
     "build": "poi build",
@@ -53,6 +53,8 @@
     ]
   },
   "devDependencies": {
+    "babel-register": "^6.26.0",
+    "babel-plugin-transform-es2015-modules-commonjs": "^6.24.1",
     "babel-eslint": "^7.2.3",
     "babel-plugin-component": "^0.10.0",
     "babel-preset-babili": "^0.1.4",
